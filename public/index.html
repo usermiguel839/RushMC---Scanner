@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RushScanner | RushMC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    * { font-family: "Outfit", sans-serif; }
+
+    body {
+      background:
+        radial-gradient(circle at 18% 10%, rgba(255, 0, 0, .28), transparent 34%),
+        radial-gradient(circle at 82% 18%, rgba(180, 0, 0, .22), transparent 30%),
+        radial-gradient(circle at 50% 92%, rgba(255, 35, 35, .16), transparent 42%),
+        #050505;
+      min-height: 100vh;
+      color: white;
+    }
+
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(to bottom, black, transparent);
+    }
+
+    .glass {
+      background: rgba(255, 255, 255, .07);
+      border: 1px solid rgba(255, 255, 255, .12);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .40);
+      backdrop-filter: blur(18px);
+    }
+
+    .input-glass {
+      background: rgba(0, 0, 0, .34);
+      border: 1px solid rgba(255, 255, 255, .12);
+      outline: none;
+    }
+
+    .input-glass:focus {
+      border-color: rgba(255, 0, 0, .8);
+      box-shadow: 0 0 0 4px rgba(255, 0, 0, .15);
+    }
+
+    .badge {
+      background: rgba(255, 0, 0, .15);
+      border: 1px solid rgba(255, 0, 0, .36);
+    }
+
+    .danger {
+      background: rgba(239, 68, 68, .14);
+      border: 1px solid rgba(239, 68, 68, .30);
+    }
+
+    .success {
+      background: rgba(34, 197, 94, .12);
+      border: 1px solid rgba(34, 197, 94, .25);
+    }
+
+    .warn {
+      background: rgba(245, 158, 11, .12);
+      border: 1px solid rgba(245, 158, 11, .25);
+    }
+
+    .red-glow { box-shadow: 0 0 35px rgba(255, 0, 0, .25); }
+
+    .text-gradient {
+      background: linear-gradient(90deg, #ffffff, #ff4a4a, #ffffff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .chip {
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.25);
+    }
+
+    .tab-active {
+      background: rgba(255,0,0,.18);
+      border-color: rgba(255,0,0,.4);
+      color: white;
+    }
+
+    ::selection {
+      background: rgba(255, 0, 0, .45);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="fixed inset-0 grid-bg pointer-events-none"></div>
+
+  <header class="relative z-10 max-w-7xl mx-auto px-6 py-6 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-2xl bg-red-600/20 border border-red-400/30 flex items-center justify-center red-glow">
+        <svg width="24" height="24" fill="none" viewBox="0 0 24 24">
+          <path d="M12 2l8 4v6c0 5-3.4 9.4-8 10-4.6-.6-8-5-8-10V6l8-4z" stroke="#ff4a4a" stroke-width="2"/>
+          <path d="M8.5 12.5l2.2 2.2 5-5.4" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="font-black text-xl">RushScanner</h1>
+        <p class="text-white/50 text-sm">Scanner de Segurança RushMC</p>
+      </div>
+    </div>
+
+    <span class="hidden sm:inline-flex badge px-4 py-2 rounded-full text-sm text-red-100">
+      scanner.rushmc.shop
+    </span>
+  </header>
+
+  <main class="relative z-10 max-w-7xl mx-auto px-6 pb-16">
+    <section class="pt-14 pb-10 text-center">
+      <div class="inline-flex items-center gap-2 badge rounded-full px-4 py-2 text-sm text-red-100 mb-6">
+        <span class="w-2 h-2 rounded-full bg-red-500"></span>
+        Segurança e aviso responsável
+      </div>
+
+      <h2 class="text-4xl md:text-6xl font-black tracking-tight max-w-4xl mx-auto text-gradient">
+        Escaneie sites em busca de vazamentos
+      </h2>
+
+      <p class="text-white/60 mt-5 max-w-3xl mx-auto text-lg">
+        Detecta webhooks do Discord, tokens e possíveis API keys expostas. Os valores reais são mascarados para evitar abuso.
+      </p>
+    </section>
+
+    <section class="grid md:grid-cols-3 gap-4 mb-6">
+      <div class="glass rounded-3xl p-5">
+        <p class="text-white/45 text-sm">Sites escaneados</p>
+        <h3 id="statScans" class="text-4xl font-black mt-1">0</h3>
+      </div>
+      <div class="glass rounded-3xl p-5">
+        <p class="text-white/45 text-sm">Vazamentos encontrados</p>
+        <h3 id="statLeaks" class="text-4xl font-black mt-1 text-red-400">0</h3>
+      </div>
+      <div class="glass rounded-3xl p-5">
+        <p class="text-white/45 text-sm">Último status</p>
+        <h3 id="statStatus" class="text-2xl font-black mt-2">Aguardando</h3>
+      </div>
+    </section>
+
+    <section class="glass rounded-3xl p-3 mb-6 flex flex-wrap gap-2">
+      <button id="tabUrl" onclick="setTab('url')" class="tab-active rounded-2xl px-4 py-2 border border-white/10 text-sm font-bold transition">URL</button>
+      <button id="tabCode" onclick="setTab('code')" class="rounded-2xl px-4 py-2 border border-white/10 text-sm font-bold text-white/60 hover:text-white transition">Código</button>
+      <button id="tabHistory" onclick="setTab('history')" class="rounded-2xl px-4 py-2 border border-white/10 text-sm font-bold text-white/60 hover:text-white transition">Histórico</button>
+    </section>
+
+    <section id="urlPanel" class="glass rounded-3xl p-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+        <div>
+          <h3 class="font-extrabold text-2xl">Escanear URL</h3>
+          <p class="text-white/50 text-sm">Modo simples ou profundo, buscando arquivos comuns como main.js, app.js e bundle.js.</p>
+        </div>
+        <span class="text-xs text-white/50 border border-white/10 rounded-full px-3 py-1 w-fit">online</span>
+      </div>
+
+      <label class="text-sm text-white/70">URL do site</label>
+      <div class="mt-2 flex flex-col sm:flex-row gap-3">
+        <input id="urlInput" class="input-glass w-full rounded-2xl px-4 py-3 text-white" placeholder="https://exemplo.com">
+        <button onclick="scanUrl(false)" class="rounded-2xl px-5 py-3 bg-red-600 hover:bg-red-500 transition font-bold red-glow">
+          Escanear
+        </button>
+        <button onclick="scanUrl(true)" class="rounded-2xl px-5 py-3 border border-red-500/40 bg-red-500/10 hover:bg-red-500/20 transition font-bold">
+          Profundo
+        </button>
+      </div>
+
+      <div class="mt-5 text-sm text-white/45 leading-relaxed">
+        O modo profundo tenta rotas comuns, mas não tenta burlar login, bloqueios ou áreas privadas.
+      </div>
+    </section>
+
+    <section id="codePanel" class="glass rounded-3xl p-6 hidden">
+      <div class="flex items-center justify-between gap-4 mb-5">
+        <div>
+          <h3 class="font-extrabold text-2xl">Escanear código</h3>
+          <p class="text-white/50 text-sm">Cole HTML, JS, JSON, CSS ou arquivo de configuração.</p>
+        </div>
+        <span class="text-xs text-white/50 border border-white/10 rounded-full px-3 py-1">local</span>
+      </div>
+
+      <label class="text-sm text-white/70">Código</label>
+      <textarea id="codeInput" class="input-glass mt-2 w-full h-48 resize-none rounded-2xl px-4 py-3 text-white" placeholder="Cole aqui o código do site..."></textarea>
+
+      <button onclick="scanCode()" class="mt-3 w-full rounded-2xl px-5 py-3 bg-red-600 hover:bg-red-500 transition font-extrabold red-glow">
+        Analisar código
+      </button>
+    </section>
+
+    <section id="historyPanel" class="glass rounded-3xl p-6 hidden">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+        <div>
+          <h3 class="font-extrabold text-2xl">Histórico local</h3>
+          <p class="text-white/50 text-sm">Fica salvo apenas no navegador.</p>
+        </div>
+        <button onclick="clearHistory()" class="rounded-2xl px-4 py-2 border border-white/10 hover:bg-white/10 transition text-sm">
+          Limpar histórico
+        </button>
+      </div>
+
+      <div id="historyList" class="space-y-3"></div>
+    </section>
+
+    <section class="glass rounded-3xl p-6 mt-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h3 class="font-extrabold text-2xl">Resultado</h3>
+          <p class="text-white/50 text-sm">Os tokens reais nunca aparecem aqui.</p>
+        </div>
+        <button onclick="clearResults()" class="rounded-2xl px-4 py-2 border border-white/10 hover:bg-white/10 transition text-sm">
+          Limpar resultado
+        </button>
+      </div>
+
+      <div id="statusBox" class="mt-5 rounded-2xl border border-white/10 bg-black/20 p-4 text-white/55">
+        Nenhuma análise feita ainda.
+      </div>
+
+      <div id="scannedFiles" class="mt-4 hidden"></div>
+      <div id="results" class="mt-4 space-y-3"></div>
+    </section>
+
+    <section class="grid md:grid-cols-3 gap-4 mt-6">
+      <div class="glass rounded-3xl p-5">
+        <h4 class="font-bold text-lg">Como corrigir</h4>
+        <p class="text-white/55 mt-2 text-sm">
+          Revogue o token/webhook vazado e crie outro. Depois remova do front-end.
+        </p>
+      </div>
+
+      <div class="glass rounded-3xl p-5">
+        <h4 class="font-bold text-lg">Onde guardar</h4>
+        <p class="text-white/55 mt-2 text-sm">
+          Use backend com arquivo .env. O navegador nunca deve receber segredo completo.
+        </p>
+      </div>
+
+      <div class="glass rounded-3xl p-5">
+        <h4 class="font-bold text-lg">Uso correto</h4>
+        <p class="text-white/55 mt-2 text-sm">
+          Use para avisar o dono do site. Não use webhook, token ou chave encontrada.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="relative z-10 max-w-7xl mx-auto px-6 py-8 text-center text-white/40">
+    © 2026 RushScanner • scanner.rushmc.shop
+  </footer>
+
+  <script>
+    const statusBox = document.getElementById("statusBox");
+    const resultsBox = document.getElementById("results");
+    const scannedFilesBox = document.getElementById("scannedFiles");
+
+    const tabs = {
+      url: document.getElementById("urlPanel"),
+      code: document.getElementById("codePanel"),
+      history: document.getElementById("historyPanel")
+    };
+
+    const tabButtons = {
+      url: document.getElementById("tabUrl"),
+      code: document.getElementById("tabCode"),
+      history: document.getElementById("tabHistory")
+    };
+
+    const stats = JSON.parse(localStorage.getItem("rushscanner_stats") || '{"scans":0,"leaks":0}');
+    updateStats();
+
+    function setTab(tab) {
+      Object.keys(tabs).forEach(key => {
+        tabs[key].classList.toggle("hidden", key !== tab);
+        tabButtons[key].className = key === tab
+          ? "tab-active rounded-2xl px-4 py-2 border border-white/10 text-sm font-bold transition"
+          : "rounded-2xl px-4 py-2 border border-white/10 text-sm font-bold text-white/60 hover:text-white transition";
+      });
+
+      if (tab === "history") renderHistory();
+    }
+
+    function setLoading(text) {
+      statusBox.className = "mt-5 rounded-2xl border border-red-400/20 bg-red-500/10 p-4 text-red-100";
+      statusBox.textContent = text;
+      resultsBox.innerHTML = "";
+      scannedFilesBox.innerHTML = "";
+      scannedFilesBox.classList.add("hidden");
+      document.getElementById("statStatus").textContent = "Escaneando";
+    }
+
+    function setError(text) {
+      statusBox.className = "mt-5 rounded-2xl danger p-4 text-red-100";
+      statusBox.textContent = text;
+      document.getElementById("statStatus").textContent = "Erro";
+    }
+
+    function updateStats() {
+      document.getElementById("statScans").textContent = stats.scans;
+      document.getElementById("statLeaks").textContent = stats.leaks;
+      localStorage.setItem("rushscanner_stats", JSON.stringify(stats));
+    }
+
+    function severityClass(severity) {
+      if (severity === "crítico") return "danger text-red-100";
+      if (severity === "alto") return "warn text-yellow-100";
+      return "border border-white/10 bg-black/20 text-white/70";
+    }
+
+    function renderResults(data) {
+      stats.scans += 1;
+      stats.leaks += Number(data.count || 0);
+      updateStats();
+
+      saveHistory(data);
+
+      if (data.scannedFiles && data.scannedFiles.length) {
+        scannedFilesBox.classList.remove("hidden");
+        scannedFilesBox.innerHTML = `
+          <details class="rounded-2xl border border-white/10 bg-black/20 p-4">
+            <summary class="cursor-pointer font-bold text-white/80">Arquivos verificados: ${data.scannedFiles.length}</summary>
+            <div class="mt-3 space-y-2">
+              ${data.scannedFiles.map(file => `
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 text-sm border border-white/10 rounded-xl p-3 bg-black/20">
+                  <span class="break-all text-white/60">${escapeHtml(file.url)}</span>
+                  <span class="text-white/40">status: ${escapeHtml(file.status)}</span>
+                </div>
+              `).join("")}
+            </div>
+          </details>
+        `;
+      }
+
+      if (!data.results || data.results.length === 0) {
+        statusBox.className = "mt-5 rounded-2xl success p-4 text-green-100";
+        statusBox.textContent = "✅ Nenhum vazamento conhecido encontrado.";
+        resultsBox.innerHTML = "";
+        document.getElementById("statStatus").textContent = "Seguro";
+        return;
+      }
+
+      statusBox.className = "mt-5 rounded-2xl danger p-4 text-red-100";
+      statusBox.textContent = `⚠️ Encontrado(s) ${data.count} possível(is) vazamento(s).`;
+      document.getElementById("statStatus").textContent = "Alerta";
+
+      resultsBox.innerHTML = data.results.map((item, index) => `
+        <div class="rounded-2xl bg-black/25 border border-white/10 p-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <strong>${escapeHtml(item.type)} #${index + 1}</strong>
+              <span class="text-xs rounded-full px-3 py-1 ${severityClass(item.severity)}">${escapeHtml(item.severity)}</span>
+              <span class="text-xs text-white/45">linha ${escapeHtml(item.line)}</span>
+            </div>
+            <span class="text-xs text-white/45">fingerprint: ${escapeHtml(item.fingerprint)}</span>
+          </div>
+
+          <code class="block mt-3 whitespace-pre-wrap break-all text-sm text-white/75">${escapeHtml(item.masked)}</code>
+
+          <div class="mt-3 rounded-xl bg-black/20 border border-white/10 p-3">
+            <p class="text-xs uppercase tracking-widest text-white/35 mb-1">Origem</p>
+            <p class="text-sm text-white/55 break-all">${escapeHtml(item.source)}</p>
+          </div>
+
+          <div class="mt-3 rounded-xl bg-black/20 border border-white/10 p-3">
+            <p class="text-xs uppercase tracking-widest text-white/35 mb-1">Trecho próximo</p>
+            <p class="text-sm text-white/55 break-all">${escapeHtml(item.context)}</p>
+          </div>
+
+          <div class="mt-3 rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-100">
+            ${escapeHtml(item.advice)}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    async function scanUrl(deep) {
+      const url = document.getElementById("urlInput").value.trim();
+
+      if (!url) {
+        setError("Coloque uma URL primeiro.");
+        return;
+      }
+
+      setLoading(deep ? "Escaneando URL no modo profundo..." : "Escaneando URL...");
+
+      try {
+        const res = await fetch("/api/scan-url", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url, deep })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Erro ao escanear.");
+        renderResults(data);
+      } catch (err) {
+        setError(err.message);
+      }
+    }
+
+    async function scanCode() {
+      const code = document.getElementById("codeInput").value;
+
+      if (!code.trim()) {
+        setError("Cole algum código primeiro.");
+        return;
+      }
+
+      setLoading("Analisando código...");
+
+      try {
+        const res = await fetch("/api/scan-code", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Erro ao escanear.");
+        renderResults(data);
+      } catch (err) {
+        setError(err.message);
+      }
+    }
+
+    function clearResults() {
+      statusBox.className = "mt-5 rounded-2xl border border-white/10 bg-black/20 p-4 text-white/55";
+      statusBox.textContent = "Nenhuma análise feita ainda.";
+      resultsBox.innerHTML = "";
+      scannedFilesBox.innerHTML = "";
+      scannedFilesBox.classList.add("hidden");
+      document.getElementById("statStatus").textContent = "Aguardando";
+    }
+
+    function getHistory() {
+      return JSON.parse(localStorage.getItem("rushscanner_history") || "[]");
+    }
+
+    function saveHistory(data) {
+      const history = getHistory();
+
+      history.unshift({
+        date: new Date().toLocaleString("pt-BR"),
+        type: data.type,
+        url: data.url || "código colado",
+        count: data.count || 0,
+        scanned: data.scanned || 1,
+        deep: Boolean(data.deep)
+      });
+
+      localStorage.setItem("rushscanner_history", JSON.stringify(history.slice(0, 20)));
+    }
+
+    function renderHistory() {
+      const history = getHistory();
+      const box = document.getElementById("historyList");
+
+      if (!history.length) {
+        box.innerHTML = `<div class="rounded-2xl border border-white/10 bg-black/20 p-4 text-white/50">Nenhum scan no histórico ainda.</div>`;
+        return;
+      }
+
+      box.innerHTML = history.map(item => `
+        <div class="rounded-2xl border border-white/10 bg-black/20 p-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <strong class="break-all">${escapeHtml(item.url)}</strong>
+              <p class="text-white/40 text-sm mt-1">${escapeHtml(item.date)} • ${item.deep ? "profundo" : "simples"} • ${item.scanned} arquivo(s)</p>
+            </div>
+            <span class="rounded-full px-3 py-1 text-sm ${item.count > 0 ? "danger text-red-100" : "success text-green-100"}">
+              ${item.count} vazamento(s)
+            </span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function clearHistory() {
+      localStorage.removeItem("rushscanner_history");
+      renderHistory();
+    }
+  </script>
+</body>
+</html>
